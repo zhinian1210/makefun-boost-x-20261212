@@ -13,10 +13,13 @@ if (!Array.isArray(data.posts) || data.posts.length < 1 || data.posts.length > 4
   throw new Error("POSTS.json must list between 1 and 4 posts");
 }
 const pattern = /^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
+const seen = new Set<string>();
 for (const post of data.posts) {
   if (typeof post !== "string" || !pattern.test(post)) {
     throw new Error(`not an X status URL: ${String(post)}`);
   }
+  if (seen.has(post)) throw new Error(`duplicate post URL: ${post}`);
+  seen.add(post);
 }
 const summary = `boost-x 2026-12-12: ${data.posts.length} post(s) listed\n`;
 process.stdout.write(summary);
